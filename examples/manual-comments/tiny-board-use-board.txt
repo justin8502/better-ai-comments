@@ -1,0 +1,26 @@
+import { useEffect, useReducer } from "react";
+import { boardReducer, parseCards } from "./board";
+
+const KEY = "tiny-board:v1";
+
+function load() {
+  try {
+    return parseCards(localStorage.getItem(KEY));
+  } catch {
+    return [];
+  }
+}
+
+export function useBoard() {
+  const [cards, dispatch] = useReducer(boardReducer, undefined, load);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(cards));
+    } catch {
+      // If setItem fails, continue with local state. localStorage may be full/blocked.
+    }
+  }, [cards]);
+
+  return [cards, dispatch] as const;
+}
